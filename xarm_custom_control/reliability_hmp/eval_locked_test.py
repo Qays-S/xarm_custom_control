@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 54-56: the ONE evaluation on the locked test set (last third of each round-2 E1-E4 session).
+"""Run the one evaluation on the locked test set.
+
+The ONE evaluation on the locked test set (last third of each round-2 E1-E4 session).
 
 Nothing here is tuned: every model, estimator, tau and planner setting is loaded as frozen
 (logs/locked_test/freeze.json holds their SHA-256). A = forecasting, B = reliability,
