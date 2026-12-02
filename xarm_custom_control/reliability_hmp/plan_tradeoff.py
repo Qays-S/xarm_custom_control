@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-E6 trade-off: sweep each planner's caution and plot near-misses per minute against pick-and-place
+"""Sweep planner caution against near-misses and cycles.
+
+Sweep each planner's caution and plot near-misses per minute against pick-and-place
 cycles per minute. Better = fewer near-misses at the same task progress.
 
 Everything else stays as chosen on val in plan_replay.py (0.19 s perception delay). Results on val
