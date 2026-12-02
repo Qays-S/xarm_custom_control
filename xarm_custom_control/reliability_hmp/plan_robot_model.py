@@ -1,5 +1,6 @@
-"""
-Step 48: xArm 7 + gripper kinematics and simple collision shapes, for the offline replay.
+"""xArm7 kinematics and collision shapes for replay.
+
+XArm 7 + gripper kinematics and simple collision shapes, for the offline replay.
 
 Joint origins are UFACTORY's published xarm7 default kinematics (xarm_ros2, BSD licence; numbers
 restated, no file copied); limits from the URDF. Metres and radians inside, mm at the interface.
