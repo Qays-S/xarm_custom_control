@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 25-27: turn the E1-E4 recordings into 16 Hz keypoint tracks and a frozen split manifest,
+"""Resample recordings to 16 Hz tracks and freeze the split.
+
+Turn the E1-E4 recordings into 16 Hz keypoint tracks and a frozen split manifest,
 plus a leakage audit.
 
 Split (one participant, so by session and time, never by random windows)
