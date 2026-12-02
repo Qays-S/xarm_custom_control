@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 28 and 31: the deterministic GRU forecaster, tuned on the validation set only.
+"""Train the deterministic GRU forecaster.
+
+The deterministic GRU forecaster, tuned on the validation set only.
 
 Takes 1.0 s of elbow, wrist and hand history and predicts the next 1.5 s (24 steps) at once,
 so one model gives the 0.25, 0.5, 1.0 and 1.5 s forecasts.
