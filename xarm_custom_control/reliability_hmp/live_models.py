@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Run perception, forecasts and reliability online.
+
 H3 live trials: online perception -> 16 Hz steps -> forecasts -> reliability, while the arm runs.
 
 Matches the offline pipeline (data_prepare, fc_gru, fc_mgru, fc_stsgcn, rel_features) step for step,
