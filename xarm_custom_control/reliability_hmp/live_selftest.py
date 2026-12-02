@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Check the live pipeline matches the offline one.
+
 Checks that the live code (live_models.py, live_run.py) gives exactly what the offline pipeline gives,
 by feeding a recorded session to it frame by frame. Run it on the lab laptop before the first live
 session, and again after retraining. Nothing moves; no camera is needed.
