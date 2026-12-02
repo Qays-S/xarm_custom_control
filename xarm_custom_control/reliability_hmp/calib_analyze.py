@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Fit the table homography and report held-out error.
+
 Fit the camera-to-table homography H robustly and report its error on held-out dots.
 
 Usage
