@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Test the live arm code with a simulated arm.
+
 Tests the real-arm code path of live_run.py without an arm: a stand-in for the SDK's XArmAPI follows
 the commands (at the commanded speed) while a recorded session is played back in real time.
 Checks that the commanded and followed positions never jump, that safety stops halt the arm and
