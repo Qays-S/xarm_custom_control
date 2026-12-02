@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 29 and 31: the multimodal GRU, which predicts M possible futures, each with a probability.
+"""Train the multimodal GRU forecaster.
+
+The multimodal GRU, which predicts M possible futures, each with a probability.
 
 Same inputs as fc_gru.py. Output: M whole-trajectory modes over the next 1.5 s, each a mean path
 plus a 2x2 spread per point. Trained on the likelihood of the observed future; tuned on val
