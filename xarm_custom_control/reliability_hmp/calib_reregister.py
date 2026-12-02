@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Re-register the calibration after a small camera shift.
+
 Re-register a calibration after a small camera shift, instead of touching all the dots again.
 
 Finds every calibration dot in a fresh camera frame (same template matching as calib_drift_check.py),
