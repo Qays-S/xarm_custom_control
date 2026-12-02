@@ -1,5 +1,6 @@
-"""
-Section VI, steps 33-36: build the reliability features and labels.
+"""Build reliability features and labels.
+
+Build the reliability features and labels.
 
 Runs the frozen multimodal GRU (fc_mgru.py) at every time step of every session and
 turns its output into one row per time step: the online features o_t, u_t, e_t
