@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Report frame rate, dropped frames and missing keypoints.
+
 Perception statistics from percep_record.py sessions: frame rate, dropped frames,
 missing keypoints (overall and while occluded), jitter during still holds, and latency.
 
