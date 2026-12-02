@@ -1,29 +1,78 @@
-# Section III tools: experimental geometry and perception
+# Reliability-guided human motion prediction for the xArm7
 
-These scripts produce every Section III requirement of the blueprint. **None of them moves
-the arm.** Where the arm is involved, you jog it yourself (UFactory Studio, teach mode or your
-own scripts) and the tool only *reads* its position. The perception recordings are done with
-the robot parked.
+Code and data for the paper *Beyond Uncertainty: Reliability-Aware Human Motion Prediction and
+Adaptive Robot Decision-Making for Collaborative Manipulation* (ARSO 2027).
 
-| Blueprint step / required output | Tool | What you get |
+A single webcam tracks a person's elbow, wrist and hand while they reach between dots on a shared
+table. Forecasters predict the next 1.5 s of arm motion, and a learned reliability score r_t
+estimates whether each forecast will stay within 32 px (about 4 cm) over the next second. The
+planner uses that score to choose how fast the xArm7 moves along a fixed pick-and-place path
+(dot 6 to dot 8): it slows down or stops when the forecast should not be trusted.
+
+## Pipeline
+
+Scripts are named by stage. Run them from this folder.
+
+| Stage | Scripts | What it does |
 |---|---|---|
-| 12. Camera rigidly mounted, not moved during a session | `calib_drift_check.py` | OK / MOVED check against the calibration's reference frame (run at start and end of every session) |
-| 13. 12–20 planar fiducials, several held out | `calib_collect.py calib` | point list + reference frame |
-| 14. Robust H_CB, held-out metric error → **calibration-error distribution** | `calib_analyze.py` | held-out, leave-one-out and in-sample errors, ECDF plot, error map, `camera_calibration_s3.json` |
-| 16. Markers at known heights → **height/parallax sensitivity** | `calib_collect.py parallax` + `calib_parallax.py` | error vs height table and plots, height at which parallax exceeds calibration error |
-| 15. Elbow/wrist/hand (+shoulder), raw frames, pixels, confidence, missingness | `percep_record.py` | `frames/`, `frames.csv`, `events.csv`, `meta.json` |
-| 17. Frame rate, dropped frames, detection failures, jitter → **visibility/missingness statistics** | `percep_analyze.py` | `summary.json`, per-frame visibility CSV, plots |
-| 17. End-to-end perception latency → **latency distribution** | `percep_latency_test.py` (+ analyze `--latency`) | camera latency distribution + detection time = end-to-end estimate |
-| **Manually annotated keypoint subset** | `percep_annotate.py` | your clicks on ~100 frames, pixel error, PCK, missed-when-visible rates |
+| 1. Calibration | `calib_*`, `cam_common.py` | table homography from the dots, drift check, re-registration after a camera move |
+| 1. Perception | `percep_*` | keypoint recording, visibility, latency and annotation checks |
+| 2. Data | `data_*` | record reaches (E1–E5), prepare 16 Hz tracks, freeze the train/val/cal/test split |
+| 3. Forecasting | `fc_*` | baselines, deterministic GRU, multimodal GRU, fine-tuned STS-GCN, degraded-view tests |
+| 4. Reliability | `rel_*` | features (observation quality, uncertainty, recent errors), the calibrated score r_t and the threshold τ (`FTR_BUDGET = 0.10` in `rel_train.py` gives τ = 0.73) |
+| 5. Planning | `plan_*` | robot model, offline replay used to tune the planner settings, caution sweep |
+| 6. Live testing | `live_*` | the planners on the real arm, self-tests, freezing, analysis |
+| Evaluation | `eval_locked_test.py` | the one run on the locked test set |
+| Paper figures | `paper_figs/` | scripts for the paper's Figs. 2 and 3 at 600 dpi |
+
+## Folders
+
+| Folder | Contents |
+|---|---|
+| `calib/` | calibrations and their analysis from the parked-arm recordings |
+| `logs/` | parked-arm recordings (E1–E5), prepared tracks, forecasting and reliability results |
+| `h3/` | live testing with the arm running: `h3/calib/` (calib_live2–4), `h3/logs/` (every live run), `h3/photos/` |
+| `paper_figs/` | figure scripts and the PNGs used in the paper |
+
+## Participants and live results
+
+P01 (the first author) provided all training data. All models and planner settings were frozen
+before live testing. P01 then ran all ten planners in two sessions (A and B) on the same day. P02
+and P03 had never been in the training data and ran the GRU and v2 planners only. The live runs are
+in `h3/logs/C_*`, and runs that were stopped early are kept with an `X_` prefix but not analysed.
+`h3/logs/live_results_corrected/` holds the numbers behind the paper's Table II and Fig. 3. The
+session protocol and safety rules are in `H3_LIVE_PROTOCOL.md`.
 
 Install (same pins as `arm_mimic.py`):
 ```
 pip install --user "mediapipe==0.10.21" "numpy<2" opencv-python matplotlib xarm-python-sdk
 ```
+The forecasters also need `pip install torch`.
+
+
+## 1. Calibration and perception (`calib_*`, `percep_*`)
+
+**None of these scripts moves the arm.** Where the arm is involved, you jog it yourself
+(UFactory Studio, teach mode or your own scripts) and the tool only *reads* its position. The
+perception recordings are done with the robot parked.
+
+| What it measures | Tool | What you get |
+|---|---|---|
+| Camera not moved during a session | `calib_drift_check.py` | OK / MOVED check against the calibration's reference frame (run at the start and end of every session) |
+| 12–20 table dots, several held out | `calib_collect.py calib` | point list + reference frame |
+| Table homography and its held-out error | `calib_analyze.py` | held-out, leave-one-out and in-sample errors, ECDF plot, error map, `camera_calibration_s3.json` |
+| Error for points above the table (parallax) | `calib_collect.py parallax` + `calib_parallax.py` | error vs height table and plots, height at which parallax exceeds the calibration error |
+| Small camera shift, no new dots | `calib_reregister.py` | the calibration moved by the measured shift, with a new reference frame |
+| Camera moved, no arm needed | `calib_from_clicks.py` | a new calibration from 4 clicked corner dots, reusing the dots' robot X, Y, Z |
+| Elbow/wrist/hand (+shoulder) recordings | `percep_record.py` | `frames/`, `frames.csv`, `events.csv`, `meta.json` |
+| Frame rate, dropped frames, missing keypoints, jitter | `percep_analyze.py` | `summary.json`, per-frame visibility CSV, plots |
+| End-to-end perception latency | `percep_latency_test.py` (+ `percep_timing.py`) | camera latency distribution + detection time |
+| Hand-annotated keypoint check | `percep_annotate.py` | your clicks on about 130 frames, pixel error, PCK, missed-when-visible rates |
+
 Run everything from this folder. Keep the camera resolution the same for every step
 (pass the same `--width/--height`).
 
-## Order of work (your steps on the robot)
+### Order of work (your steps on the robot)
 
 **A. Latency test (camera already calibrated: do NOT move the camera or tripod).** Bring the
 laptop screen into the camera's view instead, e.g. lay the laptop on the table under the camera
@@ -113,7 +162,7 @@ twice to measure your own click consistency. MediaPipe's points are never shown 
 python3 percep_analyze.py logs/session01 [logs/session02 ...] --side R --latency logs/latency01
 ```
 
-## What goes in the paper (Section III outputs)
+### What these give the paper
 - **Calibration-error distribution:** held-out mean/median/max, LOO, the ECDF figure, and the
   number and spread of fiducials.
 - **Height/parallax sensitivity:** error-vs-height table and figure, plus the height above which
@@ -129,7 +178,7 @@ python3 percep_analyze.py logs/session01 [logs/session02 ...] --side R --latency
 All tools were tested on simulated data (a synthetic camera with known geometry and a
 synthetic video of a person). Real values come only from your recordings.
 
-## Section IV recordings (E1–E4): moving between targets
+## 2. Recording reaches (`data_*`)
 
 The robot stays **parked** for all of these; the tools only read its state. The targets are
 taped calibration dots (default #1, #4, #9, #12), so each target is known in pixels and in
@@ -158,7 +207,7 @@ robot millimetres. Run from `reliability_hmp`, with the xArm driver running and 
 python3 data_summary.py logs/E1_s01 logs/E2_s01 logs/E3_s01 logs/E4_s01
 ```
 
-## Section V: forecasting (runs on the laptop, no camera or arm needed)
+## 3. Forecasting (`fc_*`, runs on the laptop, no camera or arm needed)
 
 **1. Prepare the tracks and freeze the split** (once, after recording):
 ```
@@ -194,3 +243,21 @@ with their recipe (half the updates on transition windows, wrists weighted 5x), 
 learning rate on val, and also trains the same network from scratch for comparison. Scored on
 the right elbow and wrist on the same validation windows as the GRU. Saves to
 `logs/forecast_results/stsgcn/`. Nothing from ManiCast is copied into this repository.
+
+## 4–6. Reliability, planning and live testing
+
+These steps run after forecasting. Each script's opening comment explains its inputs and options.
+
+- **Reliability:** `rel_features.py` builds one row per time step from the frozen multimodal GRU;
+  `rel_train.py` fits the estimators on val (5-fold by blocks of reaches), calibrates on cal, and
+  picks τ as the lowest score with at most 10% false trust (`FTR_BUDGET`).
+- **Planning:** `plan_replay.py` replays the recorded reaches against a simulated xArm7
+  (`plan_robot_model.py`) and chooses each planner's settings on val; `plan_tradeoff.py` sweeps
+  their caution.
+- **Live testing:** follow `H3_LIVE_PROTOCOL.md`. Run `live_selftest.py` and `live_mockarm_test.py`
+  before any session with the arm, `live_freeze.py` before the planner comparison, then
+  `data_record_reaches.py --live METHOD` for each run and `live_analyze.py` for the results.
+
+## Paper figures
+
+See `paper_figs/README.md`.
