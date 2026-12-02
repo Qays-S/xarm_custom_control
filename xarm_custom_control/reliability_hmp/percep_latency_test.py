@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Measure camera latency with a flashing screen.
+
 Camera latency ("glass-to-glass") test: how long until the camera sees a change on the screen.
 
 The laptop screen flips between black and white at random times while the camera watches it.
