@@ -8,9 +8,10 @@ participant reaches. Nothing is recorded with the arm parked.
 | 0. Setup and checks | Qays | calibration, self-tests, dry runs, slow runs | about 1.5 h |
 | A. Training data | Qays (P01) | E1–E4 with the reactive planner running the arm | about 30 min of reaching |
 | B. Train and freeze | code | retrain everything on Phase A only, then freeze | a few hours of computer time |
-| C. Planner comparison | P01 and P02 | 10 planners on E4 | about 60 min of reaching each |
+| C. Planner comparison | P01 (sessions A and B), P02, P03 | P01: all 10 planners on E4, twice; P02 and P03: GRU and v2 on E4 | about 40 min per P01 session, about 30 min for P02 and P03 |
 
-P02 never appears in Phases A or B, so their Phase C results test the method on a new person.
+Only P01 is in Phases A and B. All training and freezing was finished before Phase C began. P02 and
+P03 never appear in the training data, so their Phase C results test the method on new people.
 
 ## Safety rules for every session with the arm moving
 
@@ -24,6 +25,10 @@ P02 never appears in Phases A or B, so their Phase C results test the method on 
 - First time with a new setup: a run with nobody at the table, then a run at one third of the speed
   (`--speed-scale 0.33`, 50 mm/s) with the participant, before any full-speed run.
 - The participant can stop at any time by pulling their arm back, and by saying so.
+- The 20 mm stop checks the elbow, wrist and hand keypoints only, not the whole forearm. A forearm
+  resting under the pick or place position is not covered, and the controller's collision detection
+  is the last line of defence there. Keep the forearm off the robot's path, and fix this check before
+  further sessions.
 
 ## 0. Setup (once, and again if the camera or table moves)
 
@@ -109,35 +114,48 @@ python3 ../live_freeze.py
 seen). The self-test must pass before freezing. After `live_freeze.py`, nothing in `logs/prepared`,
 `logs/forecast_results`, `logs/reliability` or `logs/replay` may change.
 
-## C. Planner comparison (P01 and P02) — to be updated now that E5 is dropped
+## C. Planner comparison (P01, P02, P03)
 
-Each session: one planner, one condition. Common options:
-`--robot xarm --calib-session calib/calib_live.json --participant P0x --live <planner>`
+Each run: one planner on E4, 40 valid reaches. Common options:
+`--mode E4 --robot xarm --calib-session calib/<calib> --participant P0x --live <planner>`, out
+`logs/C_P0x_<planner>_E4` (P01's second session adds `_B`).
 
-- Normal view: `--mode E4` (40 reaches, about 3 min), out `logs/C_P0x_<planner>_E4`
-- Degraded view: `--mode E5 --reaches 20 --dim-at 11 --bright-at 99` (about 3 min), out `logs/C_P0x_<planner>_E5`
+What was run (in this order; the order was counterbalanced between P01's two sessions):
 
-Planner order (counterbalanced, so tiredness and learning do not favour any planner):
+| Who | Date | Calibration | Planner order |
+|---|---|---|---|
+| P01, session A | 2026-11-16 | `calib_live2` | reactive, cv, full2, gru, full_nofb, mgru, full, sts, gate, uncert |
+| P01, session B (about 15 min later, `participant` P01-B) | 2026-11-16 | `calib_live2` | cv, gru, reactive, mgru, full2, sts, full_nofb, uncert, full, gate |
+| P02 | 2026-11-20 | `calib_live3` | gru, full2 |
+| P03 | 2026-11-23 | `calib_live4` | full2, gru |
 
-| Block | Order |
-|---|---|
-| P01, E4 | reactive, cv, full2, gru, full_nofb, mgru, full, sts, gate, uncert |
-| P02, E4 | cv, gru, reactive, mgru, full2, sts, full_nofb, uncert, full, gate |
-| P01, E5 | gru, mgru, cv, sts, reactive, uncert, full2, gate, full_nofb, full |
-| P02, E5 | mgru, sts, gru, uncert, cv, gate, reactive, full, full2, full_nofb |
+The camera was re-registered for each new day (`calib_live3`: `calib_from_clicks.py`, 2.12 mm held-out
+error; `calib_live4`: `calib_reregister.py`, 2.12 mm). There was a short break every three runs. The
+participant was not told which planner was running. P02 and P03 first did slow practice reaches
+(`--speed-scale 0.33 --live reactive --out logs/practice_P0x`); practice runs are not analysed.
 
-Suggested days: E4 block one day, E5 block another; a short break every 3 sessions. The participant
-is not told which planner is running. Write down anything unusual (a stop, a near-touch, a lighting
-change) with the session name.
+Runs that did not finish are kept with an `X_` prefix and not analysed, all from P02: the first GRU run (stopped
+partway; the GRU run was repeated from the start), a reactive run that ended when the laptop crashed
+after 17 valid reaches and was not repeated, and a v2 attempt quit after 13 s with no reaches.
 
-P02 first does 5 slow practice reaches (`--speed-scale 0.33 --live reactive --out logs/practice_P02`)
-to get used to the arm moving; practice sessions are not analysed.
+E5 (degraded view) was dropped, so no E5 runs were made.
+
+Notes for future sessions:
+- P01 read the cues from the screen. For P02 and P03 the cues were read aloud, which delayed each
+  reach, so many reaches with a mid-reach switch timed out (6 s) and were cued again: 69–101 cues per
+  run instead of about 50. A screen the participant can see avoids this.
+- After a timeout the recorder still treats the old start dot as the hand's position, so a cue for the
+  dot the hand already rests on counts after 0.2 s. A one-frame tracking loss also restarts the 0.2 s
+  arrival timer. Both should be fixed in `data_record_reaches.py` before new sessions.
 
 ## Results
 
 ```bash
 python3 ../live_analyze.py logs/C_P0*_* --out logs/live_results
 ```
+
+The paper's numbers (Table II and Fig. 3) are in `logs/live_results_corrected`, with the participants
+numbered in the order of their live runs.
 
 Near-misses use the real arm pose (logged joint angles) and where the person actually was at each
 step, not the delayed data the planner had. Forecast and reliability accuracy on Phase C can be
