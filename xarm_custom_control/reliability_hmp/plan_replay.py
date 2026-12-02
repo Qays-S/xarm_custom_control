@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 41-51 and E6: reliability-guided planning, tested by OFFLINE REPLAY (no real arm moves).
+"""Tune the planners by offline replay of recorded reaches.
+
+Reliability-guided planning, tested by OFFLINE REPLAY (no real arm moves).
 
 The recorded reaches are played back at 16 Hz while a simulated xArm 7 (plan_robot_model.py) does
 pick-and-place between dot 6 and dot 8 on a fixed path. Every step, each planner picks a speed
