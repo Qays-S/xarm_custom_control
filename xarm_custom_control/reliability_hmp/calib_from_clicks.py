@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Recalibrate a moved camera from 4 clicked dots.
+
 Redo the camera calibration after the camera moved: click 4 dots, no arm needed.
 
 The dots (post-its) and the robot have not moved, so each dot's robot X, Y, Z is taken from an
