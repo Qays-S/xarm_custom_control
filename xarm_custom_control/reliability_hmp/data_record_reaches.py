@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Record target-to-target reaching (Section IV, E1-E5). The robot stays PARKED; nothing here moves it.
+"""Record reaching sessions with cues and logging.
+
+Record target-to-target reaching (E1-E5). Without --live the robot stays parked; with --live, live_run.py drives the arm.
 
 The screen says which dot to touch next. Saved per frame: the image, arm keypoints plus the index
 fingertip; per reach: cue, departure and arrival times; and the robot state (read-only, ROS 2).
