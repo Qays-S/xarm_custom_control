@@ -1,4 +1,6 @@
-"""Shared loading for Section V: windows from logs/prepared (made by data_prepare.py)."""
+"""Load forecasting windows from the prepared tracks.
+
+Shared loading for forecasting: windows from logs/prepared (made by data_prepare.py)."""
 import json
 import os
 
