@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Summarise data_record_reaches.py recordings (Section IV): counts and minutes per condition,
+"""Summarise recorded reaching sessions.
+
+Summarise data_record_reaches.py recordings: counts and minutes per condition,
 frame rate, missing keypoints, reach timing, E3 reveal time, E4 switch onsets, and the schema.
 
 Usage
