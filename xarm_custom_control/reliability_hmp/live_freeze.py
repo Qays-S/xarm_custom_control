@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Freeze models and settings before live testing.
+
 H3: freeze everything before Phase C. Saves the SHA-256 of every model, setting and script that the
 live planners use, so the paper can show nothing changed after the comparison started.
 
