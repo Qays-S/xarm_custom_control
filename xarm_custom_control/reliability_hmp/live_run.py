@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Drive the real xArm7 with the chosen planner.
+
 H3 live trials: the planner drives the real xArm7 along the pick-and-place loop while a person reaches.
 
 Used by data_record_reaches.py --live METHOD (the recorder keeps the cues and the logging; this file
