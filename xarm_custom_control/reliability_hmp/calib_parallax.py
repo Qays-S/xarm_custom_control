@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Measure homography error for points above the table.
+
 How wrong the table homography gets for points held above the table (parallax).
 
 Each point from `calib_collect.py parallax` is projected through H as if it were on the table;
