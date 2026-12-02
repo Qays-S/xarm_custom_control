@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Step 17 (timing): frame rate, detection time, keypoint jitter and the end-to-end perception delay,
+"""Report frame timing, jitter and perception delay.
+
+Frame rate, detection time, keypoint jitter and the end-to-end perception delay,
 from the existing E1-E4 recordings plus one percep_latency_test.py run.
 
 End-to-end estimate = camera latency + detection time + forecast time (medians, and p95s).
