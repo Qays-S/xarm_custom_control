@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Evaluate forecasters on degraded camera views.
+
 E5: how much worse the forecasters get when the camera view is degraded.
 Uses the models already chosen on val; nothing is trained or tuned on E5.
 
