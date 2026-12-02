@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Collect pixel and robot point pairs for calibration.
+
 Collect pixel <-> robot point pairs for calibration ("calib") or the height test ("parallax").
 Never moves the arm: it only reads the tip position after you jog it into place.
 
