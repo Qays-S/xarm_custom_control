@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Step 28 (first half): the two non-learned baselines, scored on the validation set only.
+"""Score the current-pose and constant-velocity baselines.
+
+The two non-learned baselines, scored on the validation set only.
 
   current pose       the arm stays where it is now (every forecaster must beat this)
   constant velocity  the arm keeps the velocity of the last n steps (n chosen on val)
