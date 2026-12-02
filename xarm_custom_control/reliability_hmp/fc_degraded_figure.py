@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Plot forecast error under degraded camera views.
+
 Fig. 4 bar chart: right-wrist error 1.0 s ahead while the hand moves, on val and each E5 condition.
 
 Reads the numbers fc_eval_degraded.py already saved (e5_results.csv, e5_by_condition.csv); computes
