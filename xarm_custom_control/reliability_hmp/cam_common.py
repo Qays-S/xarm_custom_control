@@ -1,4 +1,6 @@
-"""Shared helpers for the Section III (geometry and perception) tools.
+"""Shared camera, calibration and keypoint helpers.
+
+Shared helpers for the calibration and perception tools.
 
 Nothing in this folder ever moves the arm: tools only read it with get_position().
 You jog the arm yourself (teach mode, UFactory Studio, or your own scripts).
