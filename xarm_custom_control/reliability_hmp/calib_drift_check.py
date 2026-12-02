@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Check whether the camera moved since calibration.
+
 Check that the camera has not moved since calibration. Run at the start and end of every session.
 
 Compares a live frame (or an image) with the reference frame saved by calib_collect.py.
