@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Steps 36-40: the learned reliability score r_t = f(o_t, u_t, e_t), in [0, 1]: a calibrated
+"""Train the reliability score and choose the threshold.
+
+The learned reliability score r_t = f(o_t, u_t, e_t), in [0, 1]: a calibrated
 estimate that the next 1.0 s of forecast error stays below l_max. It is not a safety probability.
 
 Data use (the test set is never touched here)
