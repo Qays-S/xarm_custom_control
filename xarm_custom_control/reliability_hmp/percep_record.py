@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Record camera frames and arm keypoints.
+
 Record what the camera and pose detector see, frame by frame (raw frames, arm keypoints, timing).
 
 Keys while recording (window focused)
