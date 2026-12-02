@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""
-Step 30: fine-tune the pre-trained STS-GCN released with ManiCast on our recordings (ManiCast recipe).
+"""Fine-tune the pre-trained STS-GCN (ManiCast recipe).
+
+Fine-tune the pre-trained STS-GCN released with ManiCast on our recordings (ManiCast recipe).
 
 Needs ManiCast locally (its model class and checkpoints are loaded, nothing is copied):
   git clone https://github.com/portal-cornell/manicast ~/manicast
