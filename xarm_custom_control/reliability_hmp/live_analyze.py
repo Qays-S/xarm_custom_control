@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""
+"""Compute near-misses and productivity for live runs.
+
 H3: results of the live sessions (the planners on the real arm), with the replay's metrics.
 
 Near-miss = the arm is moving (commanded speed > 0, or the measured gripper still moving faster
